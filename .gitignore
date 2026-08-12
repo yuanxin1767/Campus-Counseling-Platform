@@ -1,0 +1,22 @@
+# Local development settings and backups (may contain credentials).
+.env
+.env.*
+!.env.example
+*.bak
+*.bak-*
+
+# IDE, Python and OS artifacts.
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Runtime data, generated reports and evaluation output.
+data/*
+!data/.gitkeep
+target/
+
+# Large local model assets. Keep the model definition and download weights separately.
+models/**/*.gguf
+models/**/*.gguf.*

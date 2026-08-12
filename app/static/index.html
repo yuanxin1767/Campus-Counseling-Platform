@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MindBridge 校园心理智能体</title>
+  <link rel="stylesheet" href="/styles.css?v=20260809142510">
+</head>
+<body class="guest-mode">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">MB</div>
+      <div>
+        <p class="eyebrow">MIND BRIDGE AGENT</p>
+        <h1>MindBridge 校园心理智能体</h1>
+      </div>
+    </div>
+    <div class="status-row">
+      <span id="serviceState" class="pill warn">连接中</span>
+      <span id="modelState" class="pill warn">模型读取中</span>
+      <div id="accountBadge" class="account" hidden>
+        <strong id="activeAccount">未登录</strong>
+        <span id="activeRole">访客</span>
+      </div>
+      <button id="switchAccount" class="dark-btn" type="button" hidden>切换</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <form id="loginForm" class="panel">
+        <p class="panel-label">LOGIN</p>
+        <h2>登录</h2>
+        <div class="login-choice" aria-label="选择登录端">
+          <button class="ghost" type="button" data-login-role="student">学生端登录</button>
+          <button class="ghost" type="button" data-login-role="admin">教师端登录</button>
+        </div>
+        <p class="hint">请输入管理员创建或自行注册的账号。</p>
+        <label>
+          <span>用户名</span>
+          <input id="username" autocomplete="username">
+        </label>
+        <label>
+          <span>密码</span>
+          <input id="password" type="password" autocomplete="current-password">
+        </label>
+        <button class="primary full" type="submit">登录</button>
+        <p id="loginState" class="hint">首次启动可通过环境变量创建管理员账号。</p>
+      </form>
+
+      <section class="panel student-helper">
+        <p class="panel-label">CHAT MODES</p>
+        <h2>聊天类型</h2>
+        <p class="hint">选择一个常见场景，或直接在右侧输入你想聊的内容。</p>
+        <button class="signal" type="button" data-quick="我最近压力很大，晚上总是睡不着。">压力与睡眠</button>
+        <button class="signal" type="button" data-quick="我感觉很焦虑，考试前完全静不下来。">考试焦虑</button>
+        <button class="signal" type="button" data-quick="我想聊聊最近的人际关系困扰。">人际关系</button>
+        <button class="signal" type="button" data-quick="我最近情绪有些低落，想找人聊一聊。">情绪陪伴</button>
+        <button class="signal" type="button" data-quick="我想问一个普通学习问题，Python 怎么读取 JSON？">学习问答</button>
+      </section>
+    </aside>
+
+    <section id="studentView" class="workspace" hidden>
+      <section class="chat-panel">
+        <div class="chat-head">
+          <div>
+            <p class="panel-label">STUDENT CHAT</p>
+            <h2 id="chatTitle">心理陪伴对话</h2>
+          </div>
+          <span id="sessionBadge" class="pill">READY</span>
+        </div>
+        <div id="messages" class="messages">
+          <div class="empty">
+            <strong>从一段真实表达开始</strong>
+            <p>可以先选择左侧聊天类型，也可以直接输入学习、情绪、人际关系或生活压力相关的问题。</p>
+          </div>
+        </div>
+        <form id="chatForm" class="composer">
+          <textarea id="messageInput" placeholder="写下你现在想说的话..." rows="3"></textarea>
+          <div class="composer-actions">
+            <button id="newSession" class="ghost" type="button">新会话</button>
+            <button id="sendButton" class="primary" type="submit">发送</button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <section id="adminView" class="workspace" hidden>
+      <section class="admin-grid">
+        <div class="metric">
+          <span>报告数</span>
+          <strong id="metricReports">0</strong>
+        </div>
+        <div class="metric">
+          <span>高风险</span>
+          <strong id="metricHigh">0</strong>
+        </div>
+        <div class="metric">
+          <span>Excel 台账</span>
+          <strong id="metricExcel">0</strong>
+        </div>
+        <div class="metric">
+          <span>预警记录</span>
+          <strong id="metricAlerts">0</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="panel-label">KNOWLEDGE BASE</p>
+            <h2>RAG 知识库维护</h2>
+          </div>
+        </div>
+        <form id="knowledgeUploadForm" class="upload-row">
+          <input id="knowledgeFile" type="file" accept=".pdf,.md,.markdown,.txt,application/pdf,text/markdown,text/plain">
+          <button class="primary" type="submit">上传入库</button>
+          <span id="knowledgeUploadState" class="hint">支持 PDF、Markdown、txt 文件</span>
+        </form>
+        <form id="knowledgeTextForm" class="knowledge-text-form">
+          <div class="form-grid">
+            <label>
+              <span>知识来源</span>
+              <input id="knowledgeSource" placeholder="例如：sleep-guide">
+            </label>
+            <label>
+              <span>知识正文</span>
+              <textarea id="knowledgeContent" placeholder="粘贴需要进入 RAG 的校内说明、咨询流程或心理支持资料"></textarea>
+            </label>
+          </div>
+          <div class="admin-actions no-margin">
+            <button class="primary" type="submit">文本入库</button>
+            <span id="knowledgeTextState" class="hint"></span>
+          </div>
+        </form>
+        <form id="knowledgeSearchForm" class="knowledge-search-form">
+          <input id="knowledgeSearchInput" placeholder="输入问题，测试 Top-K 检索结果">
+          <button class="ghost" type="submit">检索测试</button>
+          <span id="knowledgeSearchState" class="hint"></span>
+        </form>
+        <div id="knowledgeSearchResults" class="detail-list knowledge-search-results"></div>
+        <div class="admin-actions">
+          <button id="rebuildVector" class="ghost" type="button">重建向量库</button>
+          <button id="backupVector" class="ghost" type="button">备份向量库</button>
+          <span id="knowledgeActionState" class="hint"></span>
+        </div>
+        <div id="knowledgeStatus" class="detail-list compact"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="panel-label">STUDENT MESSAGES</p>
+            <h2>学生消息与会话</h2>
+          </div>
+          <button id="refreshAdmin" class="ghost" type="button">刷新</button>
+        </div>
+        <div id="adminSessions" class="detail-list session-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="panel-label">REPORTS</p>
+            <h2>心理风险与咨询报告</h2>
+          </div>
+        </div>
+        <div id="reports" class="reports"></div>
+      </section>
+
+      <section id="conversationPanel" class="panel" hidden>
+        <div class="section-head">
+          <div>
+            <p class="panel-label">CONVERSATION</p>
+            <h2 id="conversationTitle">&#20250;&#35805;&#35814;&#24773;</h2>
+          </div>
+          <button id="closeConversation" class="ghost" type="button">&#20851;&#38381;</button>
+        </div>
+        <div id="conversationMessages" class="conversation-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="panel-label">TOOL CHAIN</p>
+            <h2>Excel 台账与预警</h2>
+          </div>
+        </div>
+        <div class="admin-columns">
+          <div>
+            <h3>Excel 台账</h3>
+            <div id="excelRecords" class="detail-list"></div>
+          </div>
+          <div>
+            <h3>预警记录</h3>
+            <div id="alertRecords" class="detail-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <div>
+            <p class="panel-label">QUEUE</p>
+            <h2>工具队列与死信</h2>
+          </div>
+        </div>
+        <div class="admin-columns">
+          <div>
+            <h3>工具任务</h3>
+            <div id="toolJobs" class="detail-list"></div>
+          </div>
+          <div>
+            <h3>死信记录</h3>
+            <div id="deadLetters" class="detail-list"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js?v=20260809142510"></script>
+</body>
+</html>
